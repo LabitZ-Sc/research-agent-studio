@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>研序 · Research Agent Studio</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <aside>
+      <a class="brand" href="/"
+        ><span class="brand-icon">研</span>
+        <div>研序<small>RESEARCH AGENT STUDIO</small></div></a
+      >
+      <div class="nav-label">研究工作空间</div>
+      <nav>
+        <button data-page="overview">◈ <span>项目概览</span></button
+        ><button data-page="papers">▤ <span>文献资料库</span></button
+        ><button data-page="tasks">⌘ <span>协作任务</span></button
+        ><button data-page="memories">◇ <span>长期记忆</span></button
+        ><button data-page="experiments">▥ <span>执行评测</span></button
+        ><button data-page="news">◷ <span>论文动态</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="local-dot">本地研究环境</div>
+        <button data-page="settings">⚙ <span>模型与预算</span></button>
+        <div class="profile">
+          <span>研</span>
+          <div>本地研究者<small>管理员 · 单用户工作空间</small></div>
+        </div>
+      </div>
+    </aside>
+    <div class="shell">
+      <header>
+        <div>研究工作空间 <span class="slash">/</span> <b id="location">项目概览</b></div>
+        <div class="header-tools">
+          <select id="project-select" aria-label="选择研究项目"></select
+          ><button class="button subtle" id="new-project">＋ 新建项目</button>
+        </div>
+      </header>
+      <main id="main"></main>
+      <footer>
+        研序 · 长期记忆增强多智能体协同与执行评测平台<span>证据驱动 / 检查点恢复 / 人工复核</span>
+      </footer>
+    </div>
+    <dialog id="dialog">
+      <div id="modal"></div>
+      <button class="button subtle" id="close-modal">关闭</button>
+    </dialog>
+    <div id="toast" role="status"></div>
+    <script type="module" src="/static/app.js"></script>
+  </body>
+</html>
