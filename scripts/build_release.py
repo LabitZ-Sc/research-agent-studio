@@ -3,10 +3,12 @@ import hashlib
 import importlib.metadata as metadata
 from pathlib import Path
 import re
+import runpy
 from urllib.request import urlopen
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
+VERSION = runpy.run_path(str(ROOT / "app" / "__init__.py"))["VERSION"]
 BUILD = ROOT / ".build"
 OUT = ROOT / "dist"
 PYTHON_URL = "https://www.python.org/ftp/python/3.13.13/python-3.13.13-embed-amd64.zip"
@@ -16,7 +18,7 @@ FILES = (
     "README.md", "requirements.txt", "requirements-dev.txt", "requirements-windows.lock",
     "start.ps1", "launch.py", "scripts/refresh_news.py", "scripts/build_release.py",
     "Dockerfile", "docker-compose.yml", ".dockerignore", ".gitignore",
-    "docs/交付与验收.html", "docs/overview.png", "docs/evidence.png", "docs/openapi.json",
+    "Demo.html", "docs/guide.html", "docs/demo.gif", "docs/overview.png", "docs/evidence.png", "docs/openapi.json",
     "static/app.js", "static/core.js", "static/news.js", "static/workspace.js",
     "static/library.js", "static/style.css", "static/index.html",
 )
@@ -69,7 +71,7 @@ def portable_files():
 
 def build(portable):
     kind = "Windows-x64" if portable else "Source"
-    target = OUT / f"ResearchStudio-4.0.0-{kind}.zip"
+    target = OUT / f"ResearchStudio-{VERSION}-{kind}.zip"
     temp = target.with_suffix(".tmp")
     names=set()
     with ZipFile(temp, "w", compression=ZIP_DEFLATED, compresslevel=6) as package:
@@ -96,5 +98,8 @@ def build(portable):
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     BUILD.mkdir(exist_ok=True)
-    checksums = [build(portable) for portable in (False,True)]
+    checksums = [build(portable) for portable in (False, True)]
+    demo = OUT / f"ResearchStudio-{VERSION}-Demo.html"
+    demo.write_bytes((ROOT / "Demo.html").read_bytes())
+    checksums.append(hashlib.sha256(demo.read_bytes()).hexdigest() + "  " + demo.name)
     (OUT/"SHA256SUMS.txt").write_text("\n".join(checksums)+"\n", encoding="ascii")
