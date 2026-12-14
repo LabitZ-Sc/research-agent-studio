@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>研序 4.0 · 系统架构与验收手册</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#edf2ee;color:#1b3434;font:16px/1.75 "Microsoft YaHei",sans-serif}main{max-width:1040px;margin:auto;background:white;padding:5%}header{background:#123f36;color:white;padding:32px;border-radius:14px}header small{letter-spacing:.16em;color:#cdf0bb}h1{font-size:29px;line-height:1.5;margin:.6em 0}h2{font-size:22px;margin:36px 0 12px;border-top:1px solid #bbd4c9;padding-top:16px}h3{color:#17644f}a{color:#17644f}code{font-size:14px;color:#195749;background:#eef4ef;padding:3px;overflow-wrap:anywhere}td,th{padding:10px 12px;text-align:left;border-bottom:1px solid #d9e5df;vertical-align:top}th{background:#edf5ef}table{width:100%;border-collapse:collapse;font-size:15px}li{margin-bottom:8px}nav{display:flex;gap:24px;flex-wrap:wrap;margin:16px 0}.layer{padding:15px;border:1px solid #cbded4;border-radius:10px;background:#f3f7f4;text-align:center}.layer b{display:block;color:#126149}.arrow{text-align:center;color:#17644f}.columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.box{padding:16px 22px;border-left:4px solid #40785e;background:#f4f8ee}img{width:100%;border:1px solid #dce5df;border-radius:6px}figure{margin:1em 0}figcaption{font-size:14px;color:#4e645b}p{margin:.6em 0}@media print{body{background:white;font-size:11pt}main{padding:0}nav{display:none}section{break-before:page}figure,tr,.layer,.columns{break-inside:avoid}h2{break-after:avoid}header{background:white;color:#123f36;padding:0}header small{color:inherit}img{max-height:10cm;object-fit:contain}}@page{size:A4;margin:16mm}
+</style><main>
+<header><small>研序　/　RESEARCH AGENT STUDIO　　4.0.0</small>
+<h1>长期记忆增强多智能体协同与执行评测平台</h1>
+<p>科研文献分析与综述生成　·　系统架构与验收手册</p></header>
+<nav><a href="#start">启动</a><a href="#check">验收流程</a><a href="#design">系统架构</a><a href="#data">数据与评测</a><a href="#ops">运行维护</a></nav>
+<h2 id="start">01　启动系统</h2>
+<p>适用环境为 Windows 10 或 11 的 x64 电脑，建议使用新版 Edge 或 Chrome。将 Windows 包完整解压到可写目录，例如 <code>D:\ResearchStudio</code>。运行期间保留命令窗口，结束时按 Ctrl+C。若浏览器没有自动打开，按下表访问对应地址。</p>
+<table><tr><th>双击入口</th><th>用途</th><th>本机地址</th></tr>
+<tr><td><code>01_Offline_Demo.cmd</code></td><td>首次验收。内置 5 篇合成材料，使用本地规则与模板，免联网、免密钥。</td><td><a href="http://127.0.0.1:8011/">127.0.0.1:8011</a></td></tr>
+<tr><td><code>02_Research.cmd</code></td><td>研究模式。自行配置模型并导入研究资料，启用真实检索和推理。</td><td><a href="http://127.0.0.1:8010/">127.0.0.1:8010</a></td></tr>
+<tr><td><code>03_Run_Tests.cmd</code></td><td>在临时数据库执行自动化测试。测试使用本机模拟接口，不产生模型账单。</td><td>结果显示在窗口中</td></tr></table>
+<p>源码包需要 Python 3.11 以上版本，完整安装步骤见根目录 README.md。Windows 免安装包已包含 Python 3.13.13 及依赖。</p>
+<h2 id="check">02　按顺序验收</h2>
+<ol><li>打开离线演示，点击“加载 5 篇合成材料”。进入项目概览，确认文献数量为 5。已加载的项目在重新启动后自动保留。</li>
+<li>点击“运行离线示例”，保留全部文献与长期记忆协作策略，点击“开始演示”。任务完成后查看执行过程，展开任一分析步骤。</li>
+<li>在“证据表与矩阵”核对 5 篇文献和 10 个无序文献对。在“修复验收”查找 R0-01，检查修订后对跨实验排名的限制。</li>
+<li>切换到“研究综述”，点击绿色引用编号，在右侧核对原句。导出 Markdown。可编辑报告生成 V2，通过版本选择器查阅 V1。</li>
+<li>进入“长期记忆”，审核刚才任务产生的经验并批准。进入“执行评测”，新建默认两组记忆对照。对首次运行的空库，预期无记忆组未使用经验，长期记忆组使用了 1 条相关经验。导出实验 JSON。</li>
+<li>关闭服务并重新打开同一入口，在协作任务列表打开已有报告。运行自动化测试核验独立案例。</li></ol>
+<div class="box">离线示例用于核对程序行为。抽取与撰写采用确定性规则，问题和修复场景预设，模型调用为零。材料中的比例、报告质量与演示用时均不用于推断真实研究效果。</div>
+<section><h2>03　界面与证据核对</h2>
+<figure><img src="overview.png" alt="离线演示项目概览"><figcaption>图 1　从项目概览打开研究任务。侧栏显示运行模式和版本。</figcaption></figure>
+<figure><img src="evidence.png" alt="报告与原文并排展示"><figcaption>图 2　选中报告中的来源编号，右侧呈现任务创建时冻结的文献片段。</figcaption></figure></section>
+<section><h2 id="design">04　系统架构</h2>
+<p>系统采用模块化单体架构。一个本机服务进程提供中文工作台、业务接口与后台调度，SQLite 保存执行过程。每个数据目录限一个服务进程，两个模式可使用不同目录和端口同时运行。</p>
+<div class="layer"><b>浏览器工作台 · static/</b>项目与文献　／　协作任务　／　报告复核　／　记忆与评测　／　论文动态</div>
+<div class="arrow">↕　HTTP · JSON · 文件导出</div>
+<div class="layer"><b>应用入口 · main.py 与 api/</b>应用工厂　·　请求校验　·　路由分组　·　生命周期与访问日志</div>
+<div class="arrow">↕</div>
+<div class="columns"><div class="layer"><b>文献与订阅</b>documents · news<br>library · publications</div><div class="layer"><b>协作与证据</b>engine · pipeline<br>evidence · workspace</div><div class="layer"><b>实验与指标</b>experiments · metrics<br>冻结输入与分组汇总</div></div>
+<div class="arrow">↕</div>
+<div class="columns"><div class="layer"><b>研究模式</b>provider · DeepSeek<br>arXiv · OpenAlex</div><div class="layer"><b>离线模式</b>offline · 合成材料<br>确定性规则与模板</div><div class="layer"><b>本地持久化</b>store · credentials<br>SQLite WAL · DPAPI</div></div>
+<h3>从文献到报告</h3>
+<p>用户选定 1 至 24 篇文献。系统冻结正文和元数据，计算资料摘要值，按中英文词项逐篇选取初始片段。多智能体流程对缺失字段定向补检索，验证引文是否逐字属于指定来源，再按每批最多 4 对构建可比性矩阵。</p>
+<p>规划角色生成 2 至 4 个带来源约束的子任务。独立分析分支依次执行，共享调用预算。综合角色撰写报告，验证角色编号记录问题并最多执行两轮修订和验收。最终保留报告、引文和检查点。原稿与人工修订版分别评分。</p>
+<h3>记忆复用与隔离</h3>
+<p>非实验协作任务产生候选经验。仅同项目经人工批准的经验参与检索，按词项重合和时间衰减排序，最多选取 4 条。任务保存创建时的经验快照。实验任务不产生新的经验，避免不同策略相互影响。</p></section>
+<section><h2 id="data">05　数据关系与评测口径</h2>
+<table><tr><th>数据域</th><th>主要表与关系</th></tr>
+<tr><td>研究资料</td><td>projects → papers → chunks。paper_sources 保存在线导入的来源和版本。news_papers 单独保存题录和可用摘要。</td></tr>
+<tr><td>执行记录</td><td>tasks → task_corpus、steps、events、calls。任务检查点记录结构化证据、比较矩阵、修订过程和引用验证。</td></tr>
+<tr><td>长期记忆</td><td>memories 记录候选经验和审核状态。task_memories 关联使用经验的任务。</td></tr>
+<tr><td>版本复核</td><td>report_versions 按任务与版本保存报告。issue_decisions 与 version_reviews 分别保存问题处理和评分。</td></tr>
+<tr><td>实验分组</td><td>experiments 通过 experiment_runs 对应各策略与重复次序，reviews 保存原稿评分。</td></tr></table>
+<p>两组实验在相同研究材料、模型和预算下比较是否注入审核经验。三组实验增加单智能体基线，同时改变了处理流程。对照结果中需核对实际命中的记忆数、完成数和评分样本量。</p>
+<p>引用编号有效率按有效编号出现次数除以总引用次数计算，语义支持程度由人工核查。请求统计包括失败、空响应、截断和取消。未知用量单列，人工评分均值只采用已完成且有评分的报告原稿。</p>
+<h2 id="ops">06　研究模式与运行维护</h2>
+<ol><li>在“模型与预算”填写服务地址、账户可用的模型名称和 API Key，保存后测试。真实请求会向所选服务发送研究问题、相关证据和经验，并可能产生费用。</li><li>在“论文动态”配置来源、主题与时间。默认北京时间每天 09:00，服务启动时检查当日遗漏。arXiv 每轮最多 300 条，ACL 与 NeurIPS 经 OpenAlex 各检查至多 200 条。来源状态单独记录。题录与可用摘要长期保存，按需选择官方 PDF 导入正文。</li><li>研究模式数据保存在 data，演示数据保存在 data/offline-demo。备份入口位于“模型与预算”。恢复时先停服，保留完整原目录，在独立目录中将选定的备份复制为 scholar.db，再指定 SCHOLAR_DATA_DIR 启动。Windows 密钥绑定当前用户，换机后重新配置。</li></ol>
+<p>默认仅监听本机。端口占用时，在根目录命令行运行 <code>01_Offline_Demo.cmd --port 8021</code>。同一数据目录已被使用时，请先查看原服务窗口。若启动失败，确认目录可写并查看对应目录的 app.log。接口定义见 <a href="openapi.json">openapi.json</a>。</p></section></main></html>
