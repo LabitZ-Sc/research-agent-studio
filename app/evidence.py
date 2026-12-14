@@ -202,7 +202,7 @@ async def repair(task_id, draft, sources, context, table, matrix):
     constraints = (
         "\n结构化证据：" + db.dumps(table) + "\n可比性矩阵：" + db.dumps(matrix) + "\n原文：" + context
     )
-    schema = '{"issues":[{"severity":"high或medium或low","claim":"报告中有问题的原句","reason":"具体矛盾或缺失","requested_fix":"可验收的修改要求","source_refs":["S1"]}],"passed_checks":["已正确内容"],"uncertain":["尚无法判断事项"],"summary":"结论"}'
+    schema = '{"issues":[{"severity":"high或medium或low","claim":"报告中有问题的原句","reason":"具体矛盾或缺失","requested_fix":"可验证的修改要求","source_refs":["S1"]}],"passed_checks":["已正确内容"],"uncertain":["尚无法判断事项"],"summary":"结论"}'
 
     async def inspect():
         result = json_result(
@@ -243,7 +243,7 @@ async def repair(task_id, draft, sources, context, table, matrix):
 
         async def accept():
             prompt = (
-                '对每个原问题逐项验收，不得漏项。每项issue_id必须照抄；status为resolved/unresolved/uncertain。仅实际新问题放new_issues，正确内容不要当问题。输出JSON：{"checks":[{"issue_id":"R0-01","status":"resolved","reason":"修订前后证据说明","quote":"修订后报告中的连续原句"}],"new_issues":'
+                '对每个原问题逐项验证，不得漏项。每项issue_id必须照抄；status为resolved/unresolved/uncertain。仅实际新问题放new_issues，正确内容不要当问题。输出JSON：{"checks":[{"issue_id":"R0-01","status":"resolved","reason":"修订前后证据说明","quote":"修订后报告中的连续原句"}],"new_issues":'
                 + schema.split('"issues":', 1)[1].split(',"passed_checks"', 1)[0]
                 + ',"summary":"总结"}。resolved必须有修订后逐字原句作为证据。'
             )
@@ -264,24 +264,24 @@ async def repair(task_id, draft, sources, context, table, matrix):
                 or len(checks) != len(pending)
                 or {c.get("issue_id") for c in checks} != {i["id"] for i in pending}
             ):
-                raise ValueError("修复验收漏项或问题编号不匹配")
+                raise ValueError("修复验证漏项或问题编号不匹配")
             for c in checks:
                 if c.get("status") not in ("resolved", "unresolved", "uncertain"):
-                    raise ValueError("验收状态无效")
+                    raise ValueError("验证状态无效")
                 if not isinstance(c.get("reason"), str) or not c["reason"].strip():
-                    raise ValueError("验收缺少说明")
+                    raise ValueError("验证缺少说明")
                 if c["status"] == "resolved" and (
                     not isinstance(c.get("quote"), str)
                     or not c["quote"].strip()
                     or c["quote"] not in report
                 ):
                     c["status"] = "uncertain"
-                    c["reason"] = "验收引用原句未命中最终报告，转人工确认。"
+                    c["reason"] = "验证引用原句未命中最终报告，转人工确认。"
             validate_review({"issues": result.get("new_issues", [])}, sources, f"R{round_no}")
             return result
 
         acceptance = await stage(
-            task_id, f"acceptance_{round_no}", f"验证者 · 第{round_no}轮逐项修复验收", accept
+            task_id, f"acceptance_{round_no}", f"验证者 · 第{round_no}轮逐项修复验证", accept
         )
         unresolved = {c["issue_id"] for c in acceptance["checks"] if c["status"] != "resolved"}
         review = {

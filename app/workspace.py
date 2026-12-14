@@ -97,7 +97,7 @@ async def edit_report(tid: str, body: ReportEdit):
                 time.time(),
             ),
         )
-    db.event(tid, f"人工保存报告版本 {latest+1}；需重新人工复核，模型验收仍仅适用于原始报告。")
+    db.event(tid, f"人工保存报告版本 {latest+1}；需重新人工复核，模型验证仍仅适用于原始报告。")
     return {"version": latest + 1}
 
 

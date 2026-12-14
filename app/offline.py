@@ -1,4 +1,4 @@
-"""Deterministic teaching exercises. Only use explicitly marked synthetic documents."""
+"""Deterministic offline workflow. Only use explicitly marked synthetic documents."""
 
 import json
 import re
@@ -23,12 +23,12 @@ def extract(sources):
         field = {"value": "未报告", "evidence": []}
         pattern = {
             "model": r"模型[A-Z]\b|模型[A-Z](?=[，。、；和的与])",
-            "metric": r"引用准确率|完成率|成功率",
+            "metric": r"(?m)^结果：[^。\n]*?(引用准确率|完成率|成功率)",
         }.get(key, rf"(?m)^{label}：(.+)")
         for source in sources:
             found = re.search(pattern, source["content"])
             if found:
-                quote = found.group(0)[:180]
+                quote = found.group(1 if key == "metric" else 0)[:180]
                 field = {
                     "value": (found.group(1) if found.lastindex else quote)[:180],
                     "evidence": [{"ref": source["ref"], "quote": quote}],
@@ -52,7 +52,8 @@ def matrix(payload):
             elif a == b:
                 value = "相同"
             elif key == "dataset":
-                value = "相同" if "60个" in a and "相同的60个" in b else "信息不足"
+                shared = "60个" in a and "60个" in b and "相同的60个" in (a + b)
+                value = "相同" if shared else "信息不足"
             else:
                 value = "不同"
             dims[key] = value
