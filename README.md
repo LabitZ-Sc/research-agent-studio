@@ -1,18 +1,40 @@
-# 研序 · Research Agent Studio 4.0.0
+﻿# 研序 · Research Agent Studio
 
-长期记忆增强多智能体协同与执行评测平台，面向科研文献分析与综述生成。中文工作台采用 ES 模块，后端采用 FastAPI、SQLite 和异步任务执行引擎。每个数据目录运行一个服务进程，支持本机单用户使用。
+研序是一个本地运行的科研文献分析工作台。给定一个研究问题和一组文献，多个智能体依次规划任务、提取证据、撰写综述并复核结论。每个引用都可以回到任务开始时保存的原文片段，人工批准的分析经验可以在后续任务中复用。
 
-## 验收入口
+[下载 Windows 版](https://github.com/LabitZ-Sc/research-agent-studio/releases/latest) · [下载交互 Demo](https://github.com/LabitZ-Sc/research-agent-studio/releases/download/v4.1.0/ResearchStudio-4.1.0-Demo.html) · [使用指南](docs/guide.html) · [API 定义](docs/openapi.json)
 
-先打开 [架构与验收手册](docs/交付与验收.html)。Windows x64 免安装版完整解压后，双击 01_Offline_Demo.cmd 进入离线演示，双击 02_Research.cmd 进入研究模式。运行中保留命令窗口，按 Ctrl+C 停止。
+![研序交互演示，比较两篇文献的实验条件并核对证据](docs/demo.gif)
 
-- 离线演示使用 127.0.0.1:8011，数据写入 data/offline-demo。内置材料、规则输出及修订情景用于验证软件流程。无需密钥，模型调用为零。
-- 研究模式使用 127.0.0.1:8010，数据写入 data。请在“模型与预算”配置自己的 DeepSeek 或兼容接口。论文动态按订阅设置运行。单次研究可选 1 至 24 篇文献。
-- 自动化测试使用 03_Run_Tests.cmd。测试在独立临时目录运行，不发起付费模型请求。
+## 用一个问题试试
 
-## 源码运行
+**两篇文献分别报告了 76% 和 81% 的完成率，可以直接排名吗？** 用浏览器打开 `Demo.html`，选择两篇示例文献，查看任务样本和模型差异，再从报告中的引用回到原文。最后可以查看一条分析经验获批前后的对照结果。单文件演示取自离线模式的一次运行，所有文献和数字均为合成示例。
 
-需要 Windows 与 Python 3.11 或更高版本，建议使用 64 位 Python 3.13。以下命令在解压后的根目录逐行执行。Windows 免安装版可跳过安装。
+## 快速开始
+
+在 [Releases](https://github.com/LabitZ-Sc/research-agent-studio/releases) 下载 Windows x64 免安装包，完整解压到可写目录。已内置 Python 和依赖。
+
+| 入口 | 运行方式 |
+| --- | --- |
+| `Demo.html` | 浏览器直接打开，无需启动服务。支持自动播放、手动切换和导出示例报告。 |
+| `01_Offline_Demo.cmd` | 启动完整工作台，访问 [离线模式](http://127.0.0.1:8011/)，点击“加载 5 篇合成材料”后运行任务。使用规则和模板，无需密钥。 |
+| `02_Research.cmd` | 访问 [研究模式](http://127.0.0.1:8010/)，在“模型与预算”配置 DeepSeek 或兼容接口，导入自己的文献。 |
+| `03_Run_Tests.cmd` | 在临时目录运行自动化测试，使用本地模拟接口。 |
+
+使用工作台时保留命令窗口，按 Ctrl+C 停止服务。端口冲突时可运行 `01_Offline_Demo.cmd --port 8021`。
+
+## 工作流
+
+- **文献管理**　按项目导入全文，订阅 arXiv、ACL 和 NeurIPS 的论文动态。默认每天北京时间 09:00 检查更新，服务启动后补查当天计划。题录和可用摘要长期保存，PDF 按需导入。
+- **协作分析**　一次选择 1–24 篇文献，冻结输入并分解研究问题。逐篇提取方法、实验设置、指标与局限，按文献对检查可比性。
+- **复核与修订**　按问题编号定向修改，最多两轮。点击报告引文可对照原文，人工编辑保留版本记录，报告可导出为 Markdown。
+- **长期记忆与评测**　仅检索同一项目中已批准的经验。固定输入、模型和预算，对比不同策略的记忆命中、调用、耗时、成本与人工评分。失败、空响应及截断请求单独统计。
+
+![报告与原文并排核对](docs/evidence.png)
+
+## 从源码运行
+
+建议在 Windows x64 使用 Python 3.13，最低版本为 3.11。进入仓库根目录，在 PowerShell 中运行以下命令。
 
 ```powershell
 python -m venv .venv
@@ -20,39 +42,46 @@ python -m venv .venv
 .\.venv\Scripts\python.exe launch.py --demo
 ```
 
-研究模式使用 `python launch.py`，用实际虚拟环境解释器运行。可用 `--port 8021` 改端口，`--no-browser` 禁止自动打开网页。仅运行服务可安装 requirements.txt。Windows x64 Python 3.13 的验收依赖版本见 requirements-windows.lock，可用 pip 的 -r 选项安装。
+去掉 `--demo` 启动研究模式，加上 `--no-browser` 可关闭自动打开浏览器。服务启动后可访问 [交互式 API 文档](http://127.0.0.1:8010/docs)。只运行服务时可使用 `requirements.txt`。
+
+## 架构
+
+```mermaid
+flowchart LR
+    UI[浏览器工作台] --> API[FastAPI]
+    API --> Library[文献库与订阅]
+    API --> Tasks[任务编排与证据复核]
+    API --> Eval[版本管理与实验评测]
+    Tasks --> Provider[模型接口或离线规则]
+    Library --> DB[(SQLite)]
+    Tasks --> DB
+    Eval --> DB
+```
+
+| 目录或模块 | 职责 |
+| --- | --- |
+| `static/` | ES 模块、中文界面、报告与引文对照 |
+| `launch.py` · `app/main.py` · `app/api/` | 本地启动、应用装配和 HTTP 路由 |
+| `app/documents.py` · `library.py` · `news.py` · `publications.py` | 文献解析、检索、订阅与归档 |
+| `app/engine.py` · `pipeline.py` · `evidence.py` | 任务编排、经验检索、证据抽取与修订 |
+| `app/workspace.py` · `experiments.py` · `metrics.py` | 报告版本、实验分组与指标汇总 |
+| `app/store.py` · `lifecycle.py` · `credentials.py` | 数据迁移、单实例锁、恢复、备份与凭据管理 |
+
+## 数据与隐私
+
+默认仅监听本机。每个数据目录限一个服务进程。研究数据位于 `data/`，离线数据位于 `data/offline-demo/`。可用 `SCHOLAR_DATA_DIR` 指定根目录。Windows 下保存的密钥由 DPAPI 保护，未保存时可通过 `SCHOLAR_API_KEY` 提供。在线推理会将问题、选取的片段和相关经验发送至配置的模型服务，并可能产生费用。
+
+## 测试与构建
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest tests -q -p no:cacheprovider
 ```
 
-## 源码导览
-
-| 模块 | 职责 |
-|---|---|
-| launch.py，app/main.py，app/lifecycle.py | 本机启动、应用装配、单实例锁、任务恢复和周期备份 |
-| app/api/ | 项目、任务、实验、配置的 HTTP 接口 |
-| app/documents.py，app/library.py | 资料解析、范围筛选、片段排序与全文导入 |
-| app/news.py，app/publications.py | 分来源检索、长期题录存储与调度 |
-| app/engine.py，app/provider.py，app/offline.py | 策略编排、经验检索、模型调用和独立演示规则 |
-| app/pipeline.py，app/evidence.py | 逐篇证据抽取、可比性判定约束、编号复核与验收 |
-| app/workspace.py，app/experiments.py，app/metrics.py | 报告版本、实验事务、按组统计 |
-| app/store.py，app/credentials.py | 数据结构、增量迁移、备份与 Windows 用户密钥保护 |
-| static/，tests/，docs/ | 浏览器界面、自动化测试、手册与 OpenAPI 定义 |
-
-## 数据和复现
-
-启动时可用 SCHOLAR_DATA_DIR 指定数据根目录。Windows 密钥由 DPAPI 保护，环境变量 SCHOLAR_API_KEY 可作为未保存本机密钥时的配置来源。学校包不包含个人配置、任务、数据库、备份、日志或密钥。真实资料和模型使用需由接收方自行配置。API 定义见 [openapi.json](docs/openapi.json)，研究模式在线文档为 http://127.0.0.1:8010/docs 。
-
-scripts/refresh_news.py 适用于已配置的本机研究服务，使用默认端口 8010，按订阅时间检查更新。默认北京时间 09:00。服务关闭期间不会实时采集，启动时补查当日计划。记录题录和可用摘要，PDF 正文按需选择导入。
-
-## 重新打包
-
-在干净的 Windows x64 Python 3.13 源码目录运行以下命令。脚本使用列明的源文件及独立构建目录。第三方 Python 运行时与包的许可证保留在 runtime 和 site 目录内，版本见锁定清单。
+在 Windows x64 和 Python 3.13 下，将锁定版本的依赖安装到空的 `.build/site`，然后运行构建脚本。首次构建会下载并校验 Python 嵌入式运行时。
 
 ```powershell
-python -m pip install --only-binary=:all: --target .build/site -r requirements-windows.lock
-python scripts/build_release.py
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: --target .build/site -r requirements-windows.lock
+.\.venv\Scripts\python.exe scripts/build_release.py
 ```
 
-默认输出至 dist。发布前应从压缩包另行解压并运行测试。实验指标应结合独立研究问题、真实文献与人工评审解释，离线示例只用于软件验收。
+输出位于 `dist/`，包含源码包、Windows 运行包、独立交互演示和 SHA-256 校验清单。

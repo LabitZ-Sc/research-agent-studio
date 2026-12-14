@@ -1,0 +1,305 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'">
+<title>研序 · 记忆方法的实验结果可以直接比较吗？</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6ef;color:#123e37;font:16px/1.65 "Microsoft YaHei",sans-serif}
+main{max-width:1200px;margin:auto;padding:0 4% 22px}
+header,footer,nav,.flex,.spread{display:flex;align-items:center;gap:12px}
+header,footer,.spread{justify-content:space-between}
+header{padding:20px 0}strong{font-size:21px}small,.note{font-size:14px;color:#546e66}
+.logo{display:inline-grid;place-items:center;color:#dcff99;background:#103f36;width:41px;height:41px;border-radius:12px}
+button,select{font:inherit;color:inherit;border-radius:9px;background:white;border:1px solid #ccdad1;padding:9px 16px;cursor:pointer}
+button:hover,select:hover{border-color:#118865;background:#e5f4df}
+button:disabled{opacity:.5;cursor:auto}
+button:focus-visible,select:focus-visible{outline:3px solid #d09121}
+.primary{background:#114f43;color:white;border-color:#114f43}
+.primary:hover{background:#196858}
+nav{gap:6px;border-block:1px solid #cedad0;padding:9px 0;overflow:auto}
+nav button{border:none;background:transparent;flex:1;white-space:nowrap;font-size:15px}
+nav b,code,.mono{font:600 14px Consolas,monospace;letter-spacing:.07em}
+nav b{margin-right:8px;opacity:.7}
+[aria-current=true]{background:#d8ebcc;color:#12483a;font-weight:bold}
+h1{font-size:clamp(25px,3vw,37px);letter-spacing:-.035em;margin:20px 0 0;line-height:1.4}
+h2{margin:4px 0 10px;font-size:20px}
+p{margin:8px 0 15px}h1+p{color:#506b63;margin:4px 0 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:white;border:1px solid #d7e2d8;border-radius:18px;padding:22px 25px;overflow-wrap:anywhere;min-width:0}
+.dark{background:#103e35;color:#f7fff9;border:0;position:relative;overflow:hidden}
+.dark small,.dark code,.dark .mono{color:#c0e2d0}
+.tag,mark{background:#e9f7d4;border-radius:5px;padding:3px 7px;color:#245b37}
+.tag{font-size:14px;display:inline-block;font-weight:bold}
+.dark .tag{background:#d6fa8c;color:#133f34}
+.num{font:500 clamp(56px,6vw,80px)/1.2 Georgia,serif;letter-spacing:-.04em;margin:8px 0;color:#d5fa8b}
+.track{height:10px;background:#356158;border-radius:8px;overflow:hidden;margin:14px 0 22px}
+.track div{background:#d4f98b;height:100%;border-radius:8px}
+.dark p{color:#e3f0e9}
+.callout{background:#e2efdc;border-radius:10px;padding:14px 20px;margin-top:16px}
+.list{display:grid;gap:6px}.list button{text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;font-size:15px}
+.list button small{font-size:13px}.narrow{grid-template-columns:.85fr 1.15fr}
+label{display:flex;align-items:center;gap:10px}select{max-width:85%;width:100%;font-weight:bold;background:#f4f8f3}
+dt{color:#60766d;font-size:13px}dd{margin:2px 0 10px;font-size:15px}
+blockquote{margin:12px 0;padding:14px;border-left:3px solid #8ec367;background:#edf5e8}
+footer{padding:18px 0;border-top:1px solid #d1ddd3;margin-top:21px}
+#stage{min-height:465px}#progress{height:3px;background:#429776;transform-origin:left;width:100%;transform:scaleX(0)}
+.playing{animation:count 9000ms linear forwards}@keyframes count{to{transform:scaleX(1)}}
+@media(max-width:760px){.grid,.narrow{grid-template-columns:1fr}.card{padding:18px}.desktop{display:none}header,footer,.spread{flex-wrap:wrap}button,select{padding:9px 11px}header{padding:12px 0}body{font-size:15px}#stage{min-height:0}.num{font-size:54px}footer{gap:8px}.list button{padding:9px}.flex{gap:7px}nav button{font-size:14px}}
+</style>
+<main>
+<header><div class="flex"><strong class="logo">研</strong><strong>研序</strong><small class="desktop">Research Agent Studio　/　交互演示</small></div><div class="flex"><small>合成示例 · 零 API 调用</small><button id="play" class="primary">▶ 自动播放</button></div></header>
+<nav aria-label="演示步骤"></nav><div id="progress"></div>
+<section id="stage" aria-live="polite"></section>
+<footer><small class="desktop">离线运行记录　·　可用 ← → 翻页，空格播放或暂停</small><div class="flex"><button id="prev">← 上一步</button><code id="counter"></code><button class="primary" id="next">下一步 →</button></div></footer>
+</main>
+<script type="application/json" id="data">{
+  "rows": [
+    {
+      "ref": "S1",
+      "title": "窗口记忆基线：固定上下文在文献任务中的表现",
+      "body": "# 窗口记忆基线：固定上下文在文献任务中的表现\n\n研究对象：文献比较任务。本文为系统演示合成资料，不对应真实发表论文。\n研究问题：固定窗口能否保留多轮文献分析所需证据？\n方法：保留最近8轮对话，不使用外部记忆。对照方法为全部历史拼接。\n实验设置：合成的60个文献比较任务，每个任务包含4份短文档；统一使用演示模型M。以人工预置答案检查是否覆盖三个核心要点。\n结果：固定窗口完成率为62%，全部历史拼接为70%；平均输入token分别为4200和11800。这里的数值仅用于演示表格抽取，不能用于真实研究结论。\n局限：任务数量小、只有一种模型，未报告置信区间，也未评估长期任务迁移。\n结论：固定窗口降低上下文成本，但早期证据可能被截断。",
+      "question": "固定窗口能否保留多轮文献分析所需证据？",
+      "method": "保留最近8轮对话，不使用外部记忆。对照方法为全部历史拼接。",
+      "dataset": "合成的60个文献比较任务，每个任务包含4份短文档；统一使用演示模型M。以人工预置答案检查是否覆盖三个核心要点。",
+      "model": "模型M",
+      "metric": "完成率",
+      "results": "固定窗口完成率为62%，全部历史拼接为70%；平均输入token分别为4200和11800。这里的数值仅用于演示表格抽取，不能用于真实研究结论。",
+      "limitations": "任务数量小、只有一种模型，未报告置信区间，也未评估长期任务迁移。"
+    },
+    {
+      "ref": "S2",
+      "title": "经历检索记忆：历史任务片段的选择性复用",
+      "body": "# 经历检索记忆：历史任务片段的选择性复用\n\n本文件为合成演示论文，不对应真实文献。\n研究问题：检索过去的任务经历能否提升文献比较任务成功率？\n方法：保存历史问题、工具结果与最终回答；采用关键词检索召回前5条历史片段。\n实验设置：使用与窗口记忆基线相同的60个合成文献比较任务、模型M和核心要点检查方式。历史任务库含120个独立的合成训练任务；测试任务不写入历史库。\n结果：完成率为76%，平均输入token为6400。移除检索后的完成率为63%。全部数字均为演示构造。\n失败分析：相似术语对应不同任务要求时，检索到了错误经验；重复的历史片段增加了上下文开销。\n局限：未测试跨领域泛化；关键词检索对同义表达不敏感。\n结论：相关经历可能有帮助，但检索噪声需要管理。",
+      "question": "检索过去的任务经历能否提升文献比较任务成功率？",
+      "method": "保存历史问题、工具结果与最终回答；采用关键词检索召回前5条历史片段。",
+      "dataset": "使用与窗口记忆基线相同的60个合成文献比较任务、模型M和核心要点检查方式。历史任务库含120个独立的合成训练任务；测试任务不写入历史库。",
+      "model": "模型M",
+      "metric": "完成率",
+      "results": "完成率为76%，平均输入token为6400。移除检索后的完成率为63%。全部数字均为演示构造。",
+      "limitations": "未测试跨领域泛化；关键词检索对同义表达不敏感。"
+    },
+    {
+      "ref": "S3",
+      "title": "可验证程序记忆：将成功流程转化为可复用策略",
+      "body": "# 可验证程序记忆：将成功流程转化为可复用策略\n\n合成演示资料；所有作者、实验和指标均不代表真实发表成果。\n研究问题：从成功任务中提取步骤策略是否比直接复用历史回答更稳健？\n方法：将任务经验表示为适用条件、执行步骤、验证要求、失效条件。只有通过规则检查和人工复核的经验才允许复用。\n实验设置：80个合成任务，含文献分析和表格分析；使用演示模型N。成功要求同时满足引用正确、计算正确和格式完整。与其他两份使用模型M和60个任务的材料不具备直接可比性。\n结果：程序记忆完成率81%，原始经历检索为74%；平均调用次数分别为6.2和7.8。数值仅为演示构造。\n局限：人工审核成本较高，未明确给出评审者一致性。\n结论：带验证要求的流程记忆值得研究，不能将不同任务集上的81%与其他材料的76%直接比较。",
+      "question": "从成功任务中提取步骤策略是否比直接复用历史回答更稳健？",
+      "method": "将任务经验表示为适用条件、执行步骤、验证要求、失效条件。只有通过规则检查和人工复核的经验才允许复用。",
+      "dataset": "80个合成任务，含文献分析和表格分析；使用演示模型N。成功要求同时满足引用正确、计算正确和格式完整。与其他两份使用模型M和60个任务的材料不具备直接可比性。",
+      "model": "模型N",
+      "metric": "完成率",
+      "results": "程序记忆完成率81%，原始经历检索为74%；平均调用次数分别为6.2和7.8。数值仅为演示构造。",
+      "limitations": "人工审核成本较高，未明确给出评审者一致性。"
+    },
+    {
+      "ref": "S4",
+      "title": "记忆污染研究：过期经验对协作任务的影响",
+      "body": "# 记忆污染研究：过期经验对协作任务的影响\n\n合成演示文献，不是真实论文。\n研究问题：旧经验不再适用时，会怎样影响任务执行？\n方法：在工具接口变化的合成环境中比较无记忆、无条件复用、带失效检查的记忆。\n实验设置：40个合成任务，模型M。20个任务的工具输入格式发生变化，其余不变。以是否输出有效结构化结果为成功标准。\n结果：在接口变化子集上，无条件复用成功率45%，带失效检查为75%，无记忆为65%。这些数字仅供演示。\n局限：工具变化场景较单一，不涉及事实知识更新；没有多轮重复运行。\n结论：长期记忆需要记录适用条件和更新时间。高检索相似度不等于当前经验有效。",
+      "question": "旧经验不再适用时，会怎样影响任务执行？",
+      "method": "在工具接口变化的合成环境中比较无记忆、无条件复用、带失效检查的记忆。",
+      "dataset": "40个合成任务，模型M。20个任务的工具输入格式发生变化，其余不变。以是否输出有效结构化结果为成功标准。",
+      "model": "模型M",
+      "metric": "成功率",
+      "results": "在接口变化子集上，无条件复用成功率45%，带失效检查为75%，无记忆为65%。这些数字仅供演示。",
+      "limitations": "工具变化场景较单一，不涉及事实知识更新；没有多轮重复运行。"
+    },
+    {
+      "ref": "S5",
+      "title": "多智能体证据复核：事实、计算与引用的独立检查",
+      "body": "# 多智能体证据复核：事实、计算与引用的独立检查\n\n这是一份系统演示用合成研究材料。\n研究问题：独立验证角色能否减少文献综述中的错误引用？\n方法：规划者分解任务，文献分析者抽取方法与指标，综合者形成结论，验证者检查引用片段和可比性。数字结果使用确定性程序检查，不由模型计算。\n实验设置：50个合成文献综述任务，模型N。引用准确率通过人工逐条核对，不等同于引用编号格式有效率。\n结果：加入复核后引用准确率由78%提高到90%；平均调用次数由3增加至7。所有指标为构造示例。\n局限：未报告人工标注协议，成本上升，验证角色可能与综合角色共享模型偏差。\n结论：应同时报告质量、耗时和token成本，并将格式验证与事实正确性区分。",
+      "question": "独立验证角色能否减少文献综述中的错误引用？",
+      "method": "规划者分解任务，文献分析者抽取方法与指标，综合者形成结论，验证者检查引用片段和可比性。数字结果使用确定性程序检查，不由模型计算。",
+      "dataset": "50个合成文献综述任务，模型N。引用准确率通过人工逐条核对，不等同于引用编号格式有效率。",
+      "model": "模型N",
+      "metric": "引用准确率",
+      "results": "加入复核后引用准确率由78%提高到90%；平均调用次数由3增加至7。所有指标为构造示例。",
+      "limitations": "未报告人工标注协议，成本上升，验证角色可能与综合角色共享模型偏差。"
+    }
+  ],
+  "pairs": [
+    {
+      "a": 0,
+      "b": 1,
+      "status": "有限可比较",
+      "reason": "任务样本相同，模型相同，评价指标相同。需另行核对评测协议。"
+    },
+    {
+      "a": 0,
+      "b": 2,
+      "status": "不可直接比较",
+      "reason": "任务样本信息不足，模型不同，评价指标相同。需另行核对评测协议。"
+    },
+    {
+      "a": 0,
+      "b": 3,
+      "status": "不可直接比较",
+      "reason": "任务样本信息不足，模型相同，评价指标不同。需另行核对评测协议。"
+    },
+    {
+      "a": 0,
+      "b": 4,
+      "status": "不可直接比较",
+      "reason": "任务样本信息不足，模型不同，评价指标不同。需另行核对评测协议。"
+    },
+    {
+      "a": 1,
+      "b": 2,
+      "status": "不可直接比较",
+      "reason": "任务样本相同，模型不同，评价指标相同。需另行核对评测协议。"
+    },
+    {
+      "a": 1,
+      "b": 3,
+      "status": "不可直接比较",
+      "reason": "任务样本信息不足，模型相同，评价指标不同。需另行核对评测协议。"
+    },
+    {
+      "a": 1,
+      "b": 4,
+      "status": "不可直接比较",
+      "reason": "任务样本信息不足，模型不同，评价指标不同。需另行核对评测协议。"
+    },
+    {
+      "a": 2,
+      "b": 3,
+      "status": "不可直接比较",
+      "reason": "任务样本信息不足，模型不同，评价指标不同。需另行核对评测协议。"
+    },
+    {
+      "a": 2,
+      "b": 4,
+      "status": "不可直接比较",
+      "reason": "任务样本信息不足，模型相同，评价指标不同。需另行核对评测协议。"
+    },
+    {
+      "a": 3,
+      "b": 4,
+      "status": "不可直接比较",
+      "reason": "任务样本信息不足，模型不同，评价指标不同。需另行核对评测协议。"
+    }
+  ],
+  "stats": {
+    "multi": [
+      0,
+      0
+    ],
+    "memory": [
+      1,
+      0
+    ]
+  },
+  "fix": {
+    "issue_id": "R0-01",
+    "status": "resolved",
+    "reason": "核对报告中的比较条件说明",
+    "quote": "实验条件或评价口径尚未对齐，不能据此对不同方法进行统一排名。"
+  },
+  "issue": "未明确说明跨实验排名的限制",
+  "report": "# 记忆方法与实验条件\n\n离线规则演示，全部材料与数值均为合成示例。\n\n## 方法比较\n- 保留最近8轮对话，不使用外部记忆。对照方法为全部历史拼接。 [S1]\n- 保存历史问题、工具结果与最终回答；采用关键词检索召回前5条历史片段。 [S2]\n- 将任务经验表示为适用条件、执行步骤、验证要求、失效条件。只有通过规则检查和人工复核的经验才允许复用。 [S3]\n- 在工具接口变化的合成环境中比较无记忆、无条件复用、带失效检查的记忆。 [S4]\n- 规划者分解任务，文献分析者抽取方法与指标，综合者形成结论，验证者检查引用片段和可比性。数字结果使用确定性程序检查，不由模型计算。 [S5]\n## 实验结果\n- 固定窗口完成率为62%，全部历史拼接为70%；平均输入token分别为4200和11800。这里的数值仅用于演示表格抽取，不能用于真实研究结论。 [S1]\n- 完成率为76%，平均输入token为6400。移除检索后的完成率为63%。全部数字均为演示构造。 [S2]\n- 程序记忆完成率81%，原始经历检索为74%；平均调用次数分别为6.2和7.8。数值仅为演示构造。 [S3]\n- 在接口变化子集上，无条件复用成功率45%，带失效检查为75%，无记忆为65%。这些数字仅供演示。 [S4]\n- 加入复核后引用准确率由78%提高到90%；平均调用次数由3增加至7。所有指标为构造示例。 [S5]\n## 适用边界\n- 任务数量小、只有一种模型，未报告置信区间，也未评估长期任务迁移。 [S1]\n- 未测试跨领域泛化；关键词检索对同义表达不敏感。 [S2]\n- 人工审核成本较高，未明确给出评审者一致性。 [S3]\n- 工具变化场景较单一，不涉及事实知识更新；没有多轮重复运行。 [S4]\n- 未报告人工标注协议，成本上升，验证角色可能与综合角色共享模型偏差。 [S5]\n\n## 比较结论\n实验条件或评价口径尚未对齐，不能据此对不同方法进行统一排名。"
+}</script>
+<script>
+const $ = id => document.getElementById(id);
+const {rows,pairs,stats,issue,fix,report}=JSON.parse($('data').textContent);
+const names=['窗口记忆','经历检索','程序记忆','记忆失效','协作验证'];
+const steps=['研究问题','证据提取','实验对照','报告复核','长期记忆'];
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const tag=t=>'<span class="tag">'+esc(t)+'</span>';
+const card=(s,dark=false)=>'<article class="card '+(dark?'dark':'')+'">'+s+'</article>';
+const intro=(h,p)=>'<h1>'+h+'</h1><p>'+p+'</p>';
+const grid=(a,b,narrow=false)=>'<div class="grid '+(narrow?'narrow':'')+'">'+a+b+'</div>';
+const note=s=>'<div class="callout">'+s+'</div>';
+const nav=document.querySelector('nav');
+let page=0, paper=1, left=1, right=2, cite=2, timer;
+function question(){
+ const score=i=>{
+  const r=rows[i], v=r.results.match(/\d+%/)[0];
+  return card('<div class="spread">'+tag(r.ref)+'<code>'+r.model+'　/　'+r.metric+'</code></div><div class="num">'+v+'</div><h2>'+names[i]+'</h2><div class="track"><div style="width:'+v+'"></div></div><p>'+esc(r.method)+'</p>',true)
+ };
+ return intro('81% 的完成率，真的比 76% 更好吗？','两篇文献都研究智能体记忆。跟随一次离线任务，看看这五个百分点的差距能说明什么。')+
+ grid(score(1),score(2))+note('<b>研究计划</b>　从 5 篇材料中抽取证据，核对 10 组实验条件，再复核综述中的比较结论。')
+}
+function evidence(){
+ const r=rows[paper];
+ const list=rows.map((x,i)=>'<button data-paper="'+i+'" aria-current="'+(paper===i)+'"><span><code>'+x.ref+'</code>　'+names[i]+'</span><small>'+x.model+' · '+x.metric+'</small></button>').join('');
+ return intro('每条结果，都能回到它的出处','选择左侧文献，查看分析智能体从原文提取的实验设置、结果与局限。')+
+ grid(card('<h2>文献资料库　<small>05 篇</small></h2><div class="list">'+list+'</div>'),
+ card(tag(r.ref+'　结构化证据')+'<h2>'+esc(r.title)+'</h2><dl>'+['dataset','results','limitations'].map((k,i)=>'<dt>'+['实验设置','结果原句','局限'][i]+'</dt><dd>'+esc(r[k])+'</dd>').join('')+'</dl>'),true)
+}
+function compare(){
+ const pair=pairs.find(x=>[x.a,x.b].includes(left)&&[x.a,x.b].includes(right));
+ const panel=(i,j,id)=>{
+  const r=rows[i];
+  return card('<label><b>'+r.ref+'</b><select id="'+id+'" aria-label="选择文献 '+id+'">'+rows.map((x,n)=>'<option value="'+n+'" '+(n===i?'selected':'')+(n===j?' disabled':'')+'>'+names[n]+'</option>').join('')+'</select></label><p>'+tag(r.model)+'　'+tag(r.metric)+'</p>'+esc(r.dataset))
+ };
+ return intro('同名指标，实验条件也相同吗？','切换任意两篇文献查看判断依据。试试窗口记忆和经历检索，观察结论如何变化。')+
+ grid(panel(left,right,'left'),panel(right,left,'right'))+note('<b>'+esc(pair.status)+'</b>　'+esc(pair.reason))+
+ '<p class="note">全部 '+pairs.length+' 组中，'+pairs.filter(x=>x.status==='有限可比较').length+' 组有限可比较，'+pairs.filter(x=>x.status==='不可直接比较').length+' 组不可直接比较。</p>'
+}
+function review(){
+ const r=rows[cite];
+ const links=rows.map((s,i)=>'<button data-cite="'+i+'" aria-current="'+(i===cite)+'">'+s.ref+'</button>').join('');
+ return intro('复核报告，补上比较结论的适用边界','验证智能体指出初稿缺失的限制条件。点击来源编号，逐条比对报告摘要与原文。')+
+ grid(card(tag(fix.issue_id+'　已修正')+'<h2>'+esc(issue)+'</h2><blockquote>'+esc(fix.quote)+'</blockquote><h2>报告引用</h2><div class="flex">'+links+'</div><p>'+esc(r.results)+' ['+r.ref+']</p>'),
+ card('<div class="spread">'+tag('原文快照　'+r.ref)+'<small>合成资料</small></div><h2>'+esc(r.title)+'</h2><p>'+esc(r.dataset)+'</p><mark>结果：'+esc(r.results)+'</mark><p>局限：'+esc(r.limitations)+'</p>',true))
+}
+function memory(){
+ const side=(name,key)=>card(tag(name)+'<div class="num">'+stats[key][0]+' <small>条经验</small></div><p>'+(key==='multi'?'只使用本次任务的文献和问题。':'复用已批准的检查步骤，逐项核对样本、模型与指标。')+'</p><small>模型调用　'+stats[key][1]+' 次</small>',true);
+ return intro('把核对方法留给下一次任务','同一问题、同一组文献。在一次离线对照中，观察两种协作策略实际使用了多少条经验。')+
+ grid(side('无记忆协作','multi'),side('长期记忆协作','memory'))+note('这次对照验证了经验能被检索和使用。要判断报告质量是否改善，还需要独立问题与人工评分。')+
+ '<p><button id="download">↓ 导出本次综述 · Markdown</button></p>'
+}
+function render(){
+ nav.innerHTML=steps.map((name,i)=>'<button data-step="'+i+'" aria-current="'+(i===page)+'"><b>0'+(i+1)+'</b>'+name+'</button>').join('');
+ const active=nav.children[page];
+ nav.scrollLeft=active.offsetLeft-nav.offsetLeft-(nav.clientWidth-active.offsetWidth)/2;
+ $('stage').innerHTML=[question,evidence,compare,review,memory][page]();
+ $('counter').textContent='0'+(page+1)+' / 05';
+ $('prev').disabled=!page;
+ $('next').textContent=page===4?'重新演示 ↺':'下一步 →';
+}
+function stop(){
+ clearTimeout(timer);timer=null;$('play').textContent='▶ 自动播放';$('progress').className='';
+}
+function go(n){
+ stop();page=Math.max(0,n%5);render();window.scrollTo(0,0)
+}
+function play(){
+ if(timer){stop();return}
+ if(page===4)go(0);
+ $('play').textContent='Ⅱ 暂停';
+ $('progress').className='playing';
+ void $("progress").offsetWidth;
+ timer=setTimeout(()=>{go(page+1);if(page!==4)play()},9000)
+}
+function download(){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([report+'\n\n## 原文快照\n'+rows.map(r=>'\n### ['+r.ref+'] '+r.title+'\n\n'+r.body).join('\n')],{type:'text/markdown;charset=utf-8'}));
+ a.download='研序-记忆方法与实验条件.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+}
+document.addEventListener('click',event=>{
+ const b=event.target.closest('button');if(!b)return;
+ if(b.id==='play')return play();
+ stop();
+ if(b.id==='download')return download();
+ if(b.id==='next'){if(page===4){paper=left=1;right=cite=2}return go(page+1)}
+ if(b.id==='prev')return go(page-1);
+ if(b.hasAttribute('data-step'))return go(+b.dataset.step);
+ if(b.hasAttribute('data-paper'))paper=+b.dataset.paper;
+ if(b.hasAttribute('data-cite'))cite=+b.dataset.cite;
+ render()
+});
+document.addEventListener('change',e=>{
+ if(e.target.tagName!=='SELECT')return;
+ stop();if(e.target.id==='left')left=+e.target.value;else right=+e.target.value;
+ render();$(e.target.id).focus()
+});
+document.addEventListener('keydown',e=>{
+ if(e.target.tagName==='SELECT'||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowLeft')go(page-1);
+ if(e.key==='ArrowRight')go(page+1);
+ if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();play()}
+});
+render()
+</script>
+</html>
