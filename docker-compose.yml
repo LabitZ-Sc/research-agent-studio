@@ -1,0 +1,10 @@
+services:
+  research-studio:
+    build: .
+    ports:
+      - '127.0.0.1:8010:8010'
+    volumes:
+      - ./data:/app/data
+    environment:
+      - SCHOLAR_API_KEY
+    restart: unless-stopped
