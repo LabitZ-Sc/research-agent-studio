@@ -189,7 +189,7 @@ function taskView() {
       ["report", "研究综述"],
       ["sources", "证据快照"],
       ["evidence", "证据表与矩阵"],
-      ["repairs", "修复验收"],
+      ["repairs", "修复验证"],
       ["metrics", "指标与人工评审"],
     ]
       .map(([k, v]) => `<button data-tab="${k}" class="${S.tab === k ? "active" : ""}">${v}</button>`)
@@ -677,7 +677,7 @@ function repairsView(t) {
     .filter((n) => cp["acceptance_" + n])
     .map(
       (n) =>
-        `<div class="card" style="margin-top:18px"><h2>第 ${n} 轮修复验收</h2>${cp["acceptance_" + n].checks.map((c) => `<div class="repair-item"><b>${esc(c.issue_id)} · ${{ resolved: "已解决", unresolved: "未解决", uncertain: "待确认" }[c.status]}</b><p>${esc(c.reason)}</p><blockquote>${esc(c.quote || "")}</blockquote></div>`).join("")}<p class="muted">${esc(cp["acceptance_" + n].summary)}</p></div>`,
+        `<div class="card" style="margin-top:18px"><h2>第 ${n} 轮修复验证</h2>${cp["acceptance_" + n].checks.map((c) => `<div class="repair-item"><b>${esc(c.issue_id)} · ${{ resolved: "已解决", unresolved: "未解决", uncertain: "待确认" }[c.status]}</b><p>${esc(c.reason)}</p><blockquote>${esc(c.quote || "")}</blockquote></div>`).join("")}<p class="muted">${esc(cp["acceptance_" + n].summary)}</p></div>`,
     )
     .join("")}`;
 }
