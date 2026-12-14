@@ -118,7 +118,7 @@ def test_revision_requires_final_review(monkeypatch):
         system=messages[0]['content']
         if '复核报告内部一致性' in system:
             return json.dumps({'issues':[{'severity':'high','claim':'证据不足','reason':'需人工审查','requested_fix':'补充依据','source_refs':['S1']}],'summary':'仍有问题'}),{'prompt_tokens':100,'completion_tokens':50}
-        if '对每个原问题逐项验收' in system:
+        if '对每个原问题逐项验证' in system:
             return json.dumps({'checks':[{'issue_id':'R0-01','status':'unresolved','reason':'未解决','quote':''}],'new_issues':[],'summary':'仍有问题'}),{'prompt_tokens':100,'completion_tokens':50}
         return await fake_provider(s,messages)
     monkeypatch.setattr(engine,'provider',reviewer)
